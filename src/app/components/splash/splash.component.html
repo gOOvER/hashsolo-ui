@@ -312,65 +312,63 @@
         <div class="col-12">
             <div class="card chart">
 
-                <div class="chart-header" *ngIf="accountingByPayoutMode$ | async as modeAccounting">
+                <div class="chart-header">
                     <div>
                         <h4 class="m-0" *ngIf="pplnsEnabled">Hashrate by Payout Mode</h4>
                         <h4 class="m-0" *ngIf="!pplnsEnabled">{{i18n.t('soloHashrate')}}</h4>
                         <span class="text-500" *ngIf="pplnsEnabled">Solo and shared-payout mining shown separately. Uptime: {{uptime$ | async | dateAgo}}</span>
                         <span class="text-500" *ngIf="!pplnsEnabled">{{i18n.t('soloHashrateSub')}} {{uptime$ | async | dateAgo}}</span>
                     </div>
-                    <div class="chart-stat-grid">
-                        <div *ngIf="pplnsEnabled">
-                            <span>PPLNS 10m</span>
-                            <strong>{{modeAccounting.pplns.hashRateLast10Minutes | hashSuffix}}</strong>
+                    <div class="chart-controls">
+                        <div class="lang-toggle" role="group" aria-label="History range">
+                            <button type="button" [class.active]="historyRange === '24h'" (click)="setHistoryRange('24h')">24h</button>
+                            <button type="button" [class.active]="historyRange === '7d'" (click)="setHistoryRange('7d')">7d</button>
+                            <button type="button" [class.active]="historyRange === '30d'" (click)="setHistoryRange('30d')">30d</button>
+                            <button type="button" [class.active]="historyRange === 'all'" (click)="setHistoryRange('all')">All</button>
                         </div>
-                        <div *ngIf="pplnsEnabled">
-                            <span>PPLNS 1h</span>
-                            <strong>{{modeAccounting.pplns.hashRateLastHour | hashSuffix}}</strong>
-                        </div>
-                        <div>
-                            <span>Solo 10m</span>
-                            <strong>{{modeAccounting.solo.hashRateLast10Minutes | hashSuffix}}</strong>
-                        </div>
-                        <div>
-                            <span>Solo 1h</span>
-                            <strong>{{modeAccounting.solo.hashRateLastHour | hashSuffix}}</strong>
-                        </div>
-                        <div>
-                            <span>Range</span>
-                            <div class="lang-toggle" role="group" aria-label="History range">
-                                <button type="button" [class.active]="historyRange === '24h'" (click)="setHistoryRange('24h')">24h</button>
-                                <button type="button" [class.active]="historyRange === '7d'" (click)="setHistoryRange('7d')">7d</button>
-                                <button type="button" [class.active]="historyRange === '30d'" (click)="setHistoryRange('30d')">30d</button>
-                                <button type="button" [class.active]="historyRange === 'all'" (click)="setHistoryRange('all')">All</button>
-                            </div>
-                        </div>
-                        <div>
-                            <span>Scale</span>
-                            <div class="lang-toggle" role="group" aria-label="Chart scale">
-                                <button type="button" [class.active]="chartScale === 'logarithmic'" (click)="setChartScale('logarithmic')">Log</button>
-                                <button type="button" [class.active]="chartScale === 'linear'" (click)="setChartScale('linear')">Linear</button>
-                            </div>
+                        <div class="lang-toggle" role="group" aria-label="Chart scale">
+                            <button type="button" [class.active]="chartScale === 'logarithmic'" (click)="setChartScale('logarithmic')">Log</button>
+                            <button type="button" [class.active]="chartScale === 'linear'" (click)="setChartScale('linear')">Linear</button>
                         </div>
                     </div>
                 </div>
 
-                <div class="chart-stat-grid mb-3" *ngIf="poolHistory$ | async as poolHistory">
-                    <div>
-                        <span>{{i18n.t('allTimeWork')}}</span>
-                        <strong>{{poolHistory.totals.totalDifficulty | numberSuffix}}</strong>
-                        <small class="text-500 d-block">{{poolHistory.totals.totalAcceptedShares | number}} {{i18n.t('acceptedShares')}}</small>
+                <div class="chart-kpi-strip" *ngIf="accountingByPayoutMode$ | async as modeAccounting">
+                    <div class="chart-kpi-card" *ngIf="pplnsEnabled">
+                        <span>PPLNS 10m</span>
+                        <strong>{{modeAccounting.pplns.hashRateLast10Minutes | hashSuffix}}</strong>
                     </div>
-                    <div>
-                        <span>{{i18n.t('acceptanceRate')}}</span>
-                        <strong>{{poolHistory.totals.acceptanceRatePercent | number:'1.2-2'}}%</strong>
-                        <small class="text-500 d-block">{{poolHistory.totals.sharesPerMinute | number:'1.1-2'}} {{i18n.t('sharesPerMin')}} · {{poolHistory.totals.totalRejectedShares | number}} {{i18n.t('rejectedShort')}}</small>
+                    <div class="chart-kpi-card" *ngIf="pplnsEnabled">
+                        <span>PPLNS 1h</span>
+                        <strong>{{modeAccounting.pplns.hashRateLastHour | hashSuffix}}</strong>
                     </div>
-                    <div>
-                        <span>{{i18n.t('peakWorkers')}}</span>
-                        <strong>{{poolHistory.totals.peakWorkers | number}}</strong>
-                        <small class="text-500 d-block">{{i18n.t('workers')}}</small>
+                    <div class="chart-kpi-card">
+                        <span>Solo 10m</span>
+                        <strong>{{modeAccounting.solo.hashRateLast10Minutes | hashSuffix}}</strong>
+                        <small>10m Ø</small>
                     </div>
+                    <div class="chart-kpi-card">
+                        <span>Solo 1h</span>
+                        <strong>{{modeAccounting.solo.hashRateLastHour | hashSuffix}}</strong>
+                        <small>1h Ø</small>
+                    </div>
+                    <ng-container *ngIf="poolHistory$ | async as poolHistory">
+                        <div class="chart-kpi-card">
+                            <span>{{i18n.t('allTimeWork')}}</span>
+                            <strong>{{poolHistory.totals.totalDifficulty | numberSuffix}}</strong>
+                            <small>{{poolHistory.totals.totalAcceptedShares | number}} {{i18n.t('acceptedShares')}}</small>
+                        </div>
+                        <div class="chart-kpi-card">
+                            <span>{{i18n.t('acceptanceRate')}}</span>
+                            <strong>{{poolHistory.totals.acceptanceRatePercent | number:'1.2-2'}}%</strong>
+                            <small>{{poolHistory.totals.sharesPerMinute | number:'1.1-2'}} {{i18n.t('sharesPerMin')}} · {{poolHistory.totals.totalRejectedShares | number}} {{i18n.t('rejectedShort')}}</small>
+                        </div>
+                        <div class="chart-kpi-card">
+                            <span>{{i18n.t('peakWorkers')}}</span>
+                            <strong>{{poolHistory.totals.peakWorkers | number}}</strong>
+                            <small>{{i18n.t('workers')}}</small>
+                        </div>
+                    </ng-container>
                 </div>
 
                 <ng-container *ngIf="chartData$ | async as chartData; else loadingChart">

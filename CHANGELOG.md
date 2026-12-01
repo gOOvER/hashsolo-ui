@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Added a `Log` / `Linear` Y-axis scale toggle (defaulting to `logarithmic`) to both the landing-page and address-dashboard hashrate charts so `kH/s`–`MH/s` miners remain clearly visible alongside `GH/s`–`TH/s` spikes.
 
 ### Fixed
+- Refined the landing-page Solo Hashrate header layout into a clean inline `Range` + `Scale` pill toolbar and a unified full-width KPI strip (`chart-kpi-strip`) without nested boxes.
 - Updated fallback footer version in `SplashComponent` to `1.3.0`.
 
 ## [1.3.0] - 2026-11-23
