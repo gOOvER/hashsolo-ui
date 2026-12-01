@@ -94,14 +94,15 @@ const TRANSLATIONS: Record<UiLang, Record<string, string>> = {
     sortBestDiff: 'Beste Diff ↓',
     sortName: 'Name A–Z',
     exportCsv: 'CSV Export',
-    allTimeWork: 'Gesamt-Arbeit',
+    allTimeWork: 'Pool-Arbeit (Gesamt)',
     acceptedShares: 'akzeptierte Shares',
-    acceptanceRate: 'Acceptance-Rate',
+    acceptanceRate: 'Share-Quote',
     sharesPerMin: 'Shares/Min',
     rejectedShort: 'abgelehnt',
     workerHistory: 'Aktive Miner (Verlauf)',
     workerHistoryDesc: 'Gleichzeitig aktive Miner-Sessions im gewählten Zeitraum.',
-    peakWorkers: 'Spitze'
+    peakWorkers: 'Max. Miner',
+    peakWorkersSub: 'gleichzeitig aktiv'
   },
   en: {
     heroTagline: 'Open-Source Bitcoin Solo Pool',
@@ -199,7 +200,8 @@ const TRANSLATIONS: Record<UiLang, Record<string, string>> = {
     rejectedShort: 'rejected',
     workerHistory: 'Active Miners History',
     workerHistoryDesc: 'Concurrent active miner sessions over the selected range.',
-    peakWorkers: 'Peak'
+    peakWorkers: 'Peak Miners',
+    peakWorkersSub: 'concurrently active'
   }
 };
 
