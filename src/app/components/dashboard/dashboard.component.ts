@@ -286,6 +286,19 @@ export class DashboardComponent implements AfterViewInit {
     return (clientInfo?.workers ?? []).reduce((acc: number, w: any) => acc + (Number(w?.hashRate) || 0), 0);
   }
 
+  public getAddressAcceptanceStats(clientInfo: any): { ratePercent: number; totalRejected: number } {
+    const workers = Array.isArray(clientInfo?.workers) ? clientInfo.workers : [];
+    const totalRejected = workers.reduce(
+      (acc: number, w: any) =>
+        acc + (Number(w?.rejectedLowDiff) || 0) + (Number(w?.rejectedStaleJob) || 0) + (Number(w?.rejectedDuplicate) || 0),
+      0,
+    );
+    const totalAccepted = Number(clientInfo?.accounting?.totalAcceptedShares ?? clientInfo?.workersCount ?? 0);
+    const evaluated = totalAccepted + totalRejected;
+    const ratePercent = evaluated > 0 ? (totalAccepted / evaluated) * 100 : (totalRejected > 0 ? 0 : 100);
+    return { ratePercent, totalRejected };
+  }
+
   public getSoloBlockChance(clientInfo: any, networkInfo: any): { oddsText: string; yearlyPercent: string } {
     const hashRate = this.getClientTotalHashRate(clientInfo);
     const difficulty = Number(networkInfo?.difficulty) || 0;

@@ -76,6 +76,12 @@
                                 0) | numberSuffix}}</strong>
                             <small>{{i18n.t('bestSubmittedDiffDesc')}}</small>
                         </div>
+
+                        <div class="snapshot-metric">
+                            <span>{{i18n.t('acceptanceRate')}}</span>
+                            <strong>{{getAddressAcceptanceStats(clientInfo).ratePercent | number:'1.2-2'}}%</strong>
+                            <small>{{getAddressAcceptanceStats(clientInfo).totalRejected | number}} {{i18n.t('rejectedShort')}}</small>
+                        </div>
                     </div>
                 </ng-container>
             </div>

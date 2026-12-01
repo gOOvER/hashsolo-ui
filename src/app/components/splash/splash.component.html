@@ -337,12 +337,39 @@
                             <strong>{{modeAccounting.solo.hashRateLastHour | hashSuffix}}</strong>
                         </div>
                         <div>
+                            <span>Range</span>
+                            <div class="lang-toggle" role="group" aria-label="History range">
+                                <button type="button" [class.active]="historyRange === '24h'" (click)="setHistoryRange('24h')">24h</button>
+                                <button type="button" [class.active]="historyRange === '7d'" (click)="setHistoryRange('7d')">7d</button>
+                                <button type="button" [class.active]="historyRange === '30d'" (click)="setHistoryRange('30d')">30d</button>
+                                <button type="button" [class.active]="historyRange === 'all'" (click)="setHistoryRange('all')">All</button>
+                            </div>
+                        </div>
+                        <div>
                             <span>Scale</span>
                             <div class="lang-toggle" role="group" aria-label="Chart scale">
                                 <button type="button" [class.active]="chartScale === 'logarithmic'" (click)="setChartScale('logarithmic')">Log</button>
                                 <button type="button" [class.active]="chartScale === 'linear'" (click)="setChartScale('linear')">Linear</button>
                             </div>
                         </div>
+                    </div>
+                </div>
+
+                <div class="chart-stat-grid mb-3" *ngIf="poolHistory$ | async as poolHistory">
+                    <div>
+                        <span>{{i18n.t('allTimeWork')}}</span>
+                        <strong>{{poolHistory.totals.totalDifficulty | numberSuffix}}</strong>
+                        <small class="text-500 d-block">{{poolHistory.totals.totalAcceptedShares | number}} {{i18n.t('acceptedShares')}}</small>
+                    </div>
+                    <div>
+                        <span>{{i18n.t('acceptanceRate')}}</span>
+                        <strong>{{poolHistory.totals.acceptanceRatePercent | number:'1.2-2'}}%</strong>
+                        <small class="text-500 d-block">{{poolHistory.totals.sharesPerMinute | number:'1.1-2'}} {{i18n.t('sharesPerMin')}} · {{poolHistory.totals.totalRejectedShares | number}} {{i18n.t('rejectedShort')}}</small>
+                    </div>
+                    <div>
+                        <span>{{i18n.t('peakWorkers')}}</span>
+                        <strong>{{poolHistory.totals.peakWorkers | number}}</strong>
+                        <small class="text-500 d-block">{{i18n.t('workers')}}</small>
                     </div>
                 </div>
 
@@ -357,6 +384,18 @@
                 <ng-template #loadingChart>
                     <p-skeleton width="100%" height="40vh"></p-skeleton>
                 </ng-template>
+            </div>
+        </div>
+
+        <div class="col-12" *ngIf="workerChartData$ | async as workerChartData">
+            <div class="card chart" *ngIf="workerChartData.labels?.length">
+                <div class="chart-header">
+                    <div>
+                        <h4 class="m-0">{{i18n.t('workerHistory')}}</h4>
+                        <span class="text-500">{{i18n.t('workerHistoryDesc')}}</span>
+                    </div>
+                </div>
+                <p-chart [responsive]="true" height="180px" type="line" [data]="workerChartData" [options]="workerChartOptions"></p-chart>
             </div>
         </div>
 

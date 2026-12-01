@@ -1,10 +1,10 @@
 import { ChangeDetectorRef, Component } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl } from '@angular/forms';
-import { catchError, combineLatest, forkJoin, map, Observable, of, shareReplay, switchMap, timer } from 'rxjs';
+import { BehaviorSubject, catchError, combineLatest, forkJoin, map, Observable, of, shareReplay, switchMap, timer } from 'rxjs';
 
 import { HashSuffixPipe } from '../../pipes/hash-suffix.pipe';
-import { AppService, ConnectedMiner, NextBlockReward, NodeStatus } from '../../services/app.service';
+import { AppService, ConnectedMiner, HistoryRange, NextBlockReward, NodeStatus, PoolHistoryResponse } from '../../services/app.service';
 import { AppConfigService } from '../../services/app-config.service';
 import { I18nService } from '../../services/i18n.service';
 import { bitcoinAddressValidator } from '../../validators/bitcoin-address.validator';
@@ -35,6 +35,11 @@ export class SplashComponent {
   public nextBlockReward$: Observable<NextBlockReward | null>;
 
   public chartOptions: any;
+  public workerChartOptions: any;
+  public workerChartData$: Observable<any>;
+  public poolHistory$: Observable<PoolHistoryResponse | null>;
+  public historyRange: HistoryRange = '24h';
+  private historyRange$ = new BehaviorSubject<HistoryRange>('24h');
   public chartScale: 'linear' | 'logarithmic' = 'logarithmic';
   public copiedLabel: string | null = null;
   public get donationBtcAddress(): string {
@@ -181,12 +186,49 @@ export class SplashComponent {
       shareReplay({ refCount: true, bufferSize: 1 })
     );
 
+    this.poolHistory$ = combineLatest([this.historyRange$, timer(0, 30000)]).pipe(
+      switchMap(([range]) => this.appService.getPoolHistory(range)),
+      takeUntilDestroyed(),
+      shareReplay({ refCount: true, bufferSize: 1 })
+    );
+
+    this.workerChartData$ = this.poolHistory$.pipe(
+      map((history) => {
+        const series = history?.series ?? [];
+        return {
+          labels: series.map((p) => p.label),
+          datasets: [
+            {
+              label: this.i18n.t('workers'),
+              data: series.map((p) => ({ x: p.label, y: p.activeWorkers })),
+              borderColor: primaryColor,
+              backgroundColor: (context: any) => this.getChartGradient(context, primaryColor),
+              fill: true,
+              tension: 0.25,
+              pointRadius: 0
+            }
+          ]
+        };
+      })
+    );
+
     this.chartData$ = combineLatest([
+      this.historyRange$,
+      this.poolHistory$,
       this.appService.getInfoChartByPayoutMode(this.pplnsEnabled ? 'all' : 'solo').pipe(catchError(() => of([]))),
       this.networkInfo$
     ]).pipe(
-      map(([chartData, networkInfo]) => {
+      map(([range, history, chartData24h, networkInfo]) => {
         this.networkInfo = networkInfo;
+        const useHistory = range !== '24h' && (history?.series?.length ?? 0) > 0;
+        const chartData = useHistory
+          ? (history!.series.map((p) => ({
+              label: p.label,
+              data: p.hashrate,
+              shares: p.shares,
+              payoutMode: 'solo'
+            })))
+          : chartData24h;
         const pplnsColor = primaryColor;
         const modes: Record<string, { label: string; borderColor: string; backgroundColor: any; }> = {
           solo: {
@@ -196,7 +238,7 @@ export class SplashComponent {
           }
         };
 
-        if (this.pplnsEnabled) {
+        if (this.pplnsEnabled && !useHistory) {
           modes['pplns'] = {
             label: 'PPLNS Hashrate',
             borderColor: pplnsColor,
@@ -294,6 +336,46 @@ export class SplashComponent {
       }
     };
 
+    this.workerChartOptions = {
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          display: false
+        }
+      },
+      scales: {
+        x: {
+          type: 'time',
+          ticks: {
+            color: textColorSecondary
+          },
+          grid: {
+            color: surfaceBorder,
+            drawBorder: false
+          }
+        },
+        y: {
+          beginAtZero: true,
+          ticks: {
+            color: primaryColor,
+            precision: 0
+          },
+          grid: {
+            color: surfaceBorder,
+            drawBorder: false
+          }
+        }
+      }
+    };
+
+  }
+
+  public setHistoryRange(range: HistoryRange): void {
+    if (this.historyRange === range) {
+      return;
+    }
+    this.historyRange = range;
+    this.historyRange$.next(range);
   }
 
   public setChartScale(scale: 'linear' | 'logarithmic'): void {

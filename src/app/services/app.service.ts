@@ -5,6 +5,30 @@ import { catchError, map, Observable, of, timeout } from 'rxjs';
 import { AppConfigService } from './app-config.service';
 
 export type PayoutMode = 'solo' | 'pplns';
+export type HistoryRange = '24h' | '7d' | '30d' | 'all';
+
+export interface PoolHistorySeriesPoint {
+    label: string;
+    hashrate: number;
+    activeWorkers: number;
+    acceptedCount: number;
+    shares: number;
+}
+
+export interface PoolHistoryResponse {
+    range: HistoryRange;
+    totals: {
+        totalHashes: number;
+        totalDifficulty: number;
+        totalAcceptedShares: number;
+        totalRejectedShares: number;
+        acceptanceRatePercent: number;
+        sharesPerMinute: number;
+        peakWorkers: number;
+        since: string | null;
+    };
+    series: PoolHistorySeriesPoint[];
+}
 
 export interface NodeStatus {
     reachable: boolean;
@@ -102,6 +126,12 @@ export class AppService {
     }
     public getInfoChart() {
         return this.httpClient.get(`${this.appConfig.apiUrl}/api/info/chart`) as Observable<any>;
+    }
+    public getPoolHistory(range: HistoryRange = '24h'): Observable<PoolHistoryResponse | null> {
+        return (this.httpClient.get(`${this.appConfig.apiUrl}/api/info/history?range=${encodeURIComponent(range)}`) as Observable<PoolHistoryResponse>).pipe(
+            timeout(5000),
+            catchError(() => of(null))
+        );
     }
     public getInfoChartByPayoutMode(payoutMode?: PayoutMode | 'all') {
         return (this.httpClient.get(`${this.appConfig.apiUrl}/api/info/chart/payout-modes${this.toPayoutModeQuery(payoutMode)}`) as Observable<any[]>).pipe(

@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 ### Added
+- Added `24h | 7d | 30d | All` history range selector, All-Time Work / Acceptance Rate / Shares-per-Min / Peak Workers KPIs, and an Active Miners History chart on the landing page (backed by `GET /api/info/history`), plus an Acceptance Rate card in the address dashboard.
 - Added a `Log` / `Linear` Y-axis scale toggle (defaulting to `logarithmic`) to both the landing-page and address-dashboard hashrate charts so `kH/s`–`MH/s` miners remain clearly visible alongside `GH/s`–`TH/s` spikes.
 
 ### Fixed
